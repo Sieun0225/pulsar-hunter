@@ -1,0 +1,7 @@
+time,model,split,recall_at_10,precision_at_10,k_reviewed,pulsars_found,note
+2026-12-10 10:53,Baseline_Random,valid,0.1098,0.1004,269,27,"무작위 점수, seed=42"
+2026-12-10 10:53,Baseline_HumanRule,valid,0.8699,0.7955,269,214,Profile_kurtosis 큰 순
+2026-12-10 10:53,LogisticRegression,valid,0.9065,0.8290,269,223,기본 설정
+2026-12-10 10:53,DecisionTree,valid,0.8008,0.7323,269,197,기본 설정
+2026-12-10 10:53,RandomForest,valid,0.8984,0.8216,269,221,기본 설정
+2026-12-10 10:53,XGBoost,valid,0.8821,0.8067,269,217,기본 설정
