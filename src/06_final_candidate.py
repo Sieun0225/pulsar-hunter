@@ -44,6 +44,14 @@ models = {
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
 print("=== 1. Train 5겹 교차검증 Recall@10% ===")
 print(f"{'모델':<20}{'평균':>8}{'표준편차':>10}   5조각 점수")
+
+# 사람 규칙도 같은 5조각에서 잰다. 학습이 없으므로 각 검사 조각의 Profile_kurtosis 를 그대로 점수로 쓴다.
+human = np.array([
+    recall_precision_at_budget(y_train.iloc[te], X_train["Profile_kurtosis"].iloc[te])[0]
+    for _, te in cv.split(X_train, y_train)
+])
+print(f"{'HumanRule(kurtosis)':<20}{human.mean():>8.4f}{human.std():>10.4f}   {np.round(human, 3)}")
+
 for name, model in models.items():
     s = cross_val_score(make_pipeline(model), X_train, y_train, cv=cv, scoring=recall_at_10_scorer)
     print(f"{name:<20}{s.mean():>8.4f}{s.std():>10.4f}   {np.round(s, 3)}")
