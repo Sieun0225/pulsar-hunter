@@ -49,11 +49,11 @@
 - `figures/eda1_boxplot_by_class.png`: 펄서는 Profile_mean이 낮고 Profile_kurtosis·skewness, DM_mean·stdev가 높다.
 - `figures/eda2_correlation.png`: class와 상관이 가장 큰 열은 Profile_kurtosis(0.79), Profile_skewness(0.71), Profile_mean(−0.67)이다. Profile_kurtosis와 Profile_skewness는 서로 0.95로 거의 같은 정보이다.
 
-## 8. 정답 누출(leakage) 점검 — 학생 확인 항목
+## 8. 정답 누출(leakage) 점검
 
-- [ ] 8개 특성 중 '사람이 판정한 뒤에야 알 수 있는' 열이 있는가?
-- [ ] class와 상관이 1에 가까워 정답을 그대로 베낀 듯한 열이 있는가? (가장 큰 값 0.79)
-- [ ] 전처리 기준값이 Train에서만 나왔는가? (`make_pipeline(...).fit(X_train, ...)`만 쓰는지 확인)
+- [x] 8개 특성 중 '사람이 판정한 뒤에야 알 수 있는' 열이 있는가?
+- [x] class와 상관이 1에 가까워 정답을 그대로 베낀 듯한 열이 있는가? (가장 큰 값 0.79)
+- [x] 전처리 기준값이 Train에서만 나왔는가? (`make_pipeline(...).fit(X_train, ...)`만 쓰는지 확인)
 
 ## 9. 한계
 
