@@ -1,0 +1,4 @@
+method,test_rows,test_pulsars,k_reviewed,pulsars_found,recall_at_10,precision_at_10,note
+LogisticRegression,2685,246,269,224.0000,0.9106,0.8327,Train 으로만 학습
+Baseline_HumanRule,2685,246,269,214.0000,0.8699,0.7955,Profile_kurtosis 큰 순
+Baseline_Random(기대값),2685,246,269,24.6458,0.1002,0.0916,K × 펄서 비율
