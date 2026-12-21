@@ -1,10 +1,10 @@
 time,model,split,recall_at_10,precision_at_10,k_reviewed,pulsars_found,note
-2026-12-10 10:53,Baseline_Random,valid,0.1098,0.1004,269,27,"무작위 점수, seed=42"
-2026-12-10 10:53,Baseline_HumanRule,valid,0.8699,0.7955,269,214,Profile_kurtosis 큰 순
-2026-12-10 10:53,LogisticRegression,valid,0.9065,0.8290,269,223,기본 설정
-2026-12-10 10:53,DecisionTree,valid,0.8008,0.7323,269,197,기본 설정
-2026-12-10 10:53,RandomForest,valid,0.8984,0.8216,269,221,기본 설정
-2026-12-10 10:53,XGBoost,valid,0.8821,0.8067,269,217,기본 설정
 2026-12-21 17:50,LogisticRegression,test,0.9106,0.8327,269,224,Train 으로만 학습
 2026-12-21 17:50,Baseline_HumanRule,test,0.8699,0.7955,269,214,Profile_kurtosis 큰 순
 2026-12-21 17:50,Baseline_Random(기대값),test,0.1002,0.0916,269,24.6,K × 펄서 비율
+2026-12-21 20:03,Baseline_Random,valid,0.1098,0.1004,269,27,"무작위 점수, seed=42"
+2026-12-21 20:03,Baseline_HumanRule,valid,0.8699,0.7955,269,214,Profile_kurtosis 큰 순
+2026-12-21 20:03,LogisticRegression,valid,0.9065,0.8290,269,223,기본 설정
+2026-12-21 20:03,DecisionTree,valid,0.8008,0.7323,269,197,기본 설정
+2026-12-21 20:03,RandomForest,valid,0.8984,0.8216,269,221,기본 설정
+2026-12-21 20:03,XGBoost,valid,0.8821,0.8067,269,217,기본 설정

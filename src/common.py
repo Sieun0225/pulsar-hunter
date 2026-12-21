@@ -75,13 +75,23 @@ def recall_precision_at_budget(y_true, scores):
     return hits / y_true.sum(), hits / k, k, int(hits)
 
 
+SCOREBOARD_HEADER = ["time", "model", "split", "recall_at_10", "precision_at_10",
+                     "k_reviewed", "pulsars_found", "note"]
+
+
 def log_score(model_name, split, recall, precision, k, hits, note=""):
-    """scoreboard.csv 에 결과 한 줄을 덧붙인다. 파일이 없으면 제목 줄부터 만든다."""
-    new_file = not SCOREBOARD_PATH.exists()
-    with open(SCOREBOARD_PATH, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if new_file:
-            w.writerow(["time", "model", "split", "recall_at_10", "precision_at_10",
-                        "k_reviewed", "pulsars_found", "note"])
-        w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), model_name, split,
-                    f"{recall:.4f}", f"{precision:.4f}", k, hits, note])
+    """scoreboard.csv 에 결과를 모델·묶음(split)마다 한 줄씩 남긴다.
+    같은 모델·같은 묶음의 줄이 이미 있으면 그 줄을 새 결과로 바꾼다.
+    그래서 스크립트를 여러 번 실행해도 같은 줄이 두 번 생기지 않는다."""
+    rows = []
+    if SCOREBOARD_PATH.exists():
+        with open(SCOREBOARD_PATH, newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f)
+                    if not (r["model"] == model_name and r["split"] == split)]
+    rows.append(dict(zip(SCOREBOARD_HEADER, [
+        datetime.now().strftime("%Y-%m-%d %H:%M"), model_name, split,
+        f"{recall:.4f}", f"{precision:.4f}", k, hits, note])))
+    with open(SCOREBOARD_PATH, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=SCOREBOARD_HEADER)
+        w.writeheader()
+        w.writerows(rows)

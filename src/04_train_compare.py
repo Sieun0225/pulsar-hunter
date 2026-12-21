@@ -8,6 +8,9 @@
 import sys
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")  # 창을 띄우지 않고 파일로만 저장
+import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -15,7 +18,7 @@ from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (RANDOM_STATE, load_split, log_score, make_pipeline,  # noqa: E402
+from common import (FIG_DIR, RANDOM_STATE, load_split, log_score, make_pipeline,  # noqa: E402
                     recall_precision_at_budget)
 
 X_train, y_train = load_split("train")
@@ -54,4 +57,22 @@ print(f"Valid: {len(y_valid):,}개 중 펄서 {int(y_valid.sum())}개, 검토 �
 print(f"{'순위':<4}{'모델':<22}{'Recall@10%':>12}{'Precision@10%':>15}{'찾은 펄서':>10}")
 for i, (name, r, p, k, h, _) in enumerate(sorted(results, key=lambda t: -t[1]), 1):
     print(f"{i:<4}{name:<22}{r:>12.4f}{p:>15.4f}{h:>10}")
-print("\nscoreboard.csv 에 6줄 기록 완료")
+print("\nscoreboard.csv 에 6줄 기록 완료 (같은 모델 줄이 있으면 새 값으로 바뀜)")
+
+# ---- 순위표 막대그래프 ----
+ranked = sorted(results, key=lambda t: t[1])            # 아래에서 위로 갈수록 높은 점수
+names = [t[0] for t in ranked]
+values = [t[1] for t in ranked]
+colors = ["tab:gray" if n.startswith("Baseline") else "tab:blue" for n in names]
+fig, ax = plt.subplots(figsize=(8, 4.5))
+bars = ax.barh(names, values, color=colors)
+for b, v, (_, _, _, _, h, _) in zip(bars, values, ranked):
+    ax.text(v + 0.01, b.get_y() + b.get_height() / 2, f"{v:.4f} ({h})", va="center")
+ax.set_xlim(0, 1.1)
+ax.set_xlabel("Recall@10% on Valid (pulsars found out of 246)")
+ax.set_title("Scoreboard: top-10% review (gray = baselines)")
+fig.tight_layout()
+FIG_DIR.mkdir(exist_ok=True)
+fig.savefig(FIG_DIR / "scoreboard_bar.png", dpi=120)
+plt.close(fig)
+print("그래프 저장: figures/scoreboard_bar.png")

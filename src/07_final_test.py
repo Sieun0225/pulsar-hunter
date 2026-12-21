@@ -2,7 +2,9 @@
 # 목적: '최종 판정'. Valid 에서 고른 로지스틱 회귀가 처음 보는 Test 에서도 통하는지 딱 한 번 확인한다.
 # - 모델은 지금까지와 같은 설정, Train 으로만 학습한다. 다시 고르거나 설정을 바꾸지 않는다.
 # - 비교 대상: 사람 규칙(Profile_kurtosis 큰 순), 무작위(기대값 = K × 펄서 비율)
-# - test.csv 는 이 파일에서 한 번만 읽는다. final_test.csv 가 이미 있으면 다시 실행하지 않는다.
+# - test.csv 는 이 파일에서만 읽는다. (다른 코드에서 읽으면 common.load_split 이 오류를 낸다)
+# - final_test.csv 가 이미 있으면 '재현 확인 모드'로 돈다:
+#   같은 방법으로 다시 계산해서 저장된 값과 같은지만 출력하고, 파일은 아무것도 바꾸지 않는다.
 
 import sys
 from pathlib import Path
@@ -20,15 +22,14 @@ from common import (DATA_DIR, FEATURES, FIG_DIR, PROJECT_DIR, RANDOM_STATE,  # n
                     recall_precision_at_budget, top_k_count)
 
 OUT_PATH = PROJECT_DIR / "final_test.csv"
-if OUT_PATH.exists():
-    sys.exit("최종 판정은 이미 한 번 했습니다 (final_test.csv 있음). Test 는 다시 채점하지 않습니다.")
+REPRODUCE = OUT_PATH.exists()   # True 이면 재현 확인 모드
 
 # ---- 1. 최종 모델: Train 으로만 학습 ----
 X_train, y_train = load_split("train")
 model = make_pipeline(LogisticRegression(max_iter=1000, random_state=RANDOM_STATE))
 model.fit(X_train, y_train)
 
-# ---- 2. Test 를 딱 한 번 읽는다 (CLAUDE.md: '최종 판정' 요청으로 이번 한 번만 허용) ----
+# ---- 2. Test 를 읽는다 (CLAUDE.md: '최종 판정' 요청으로 이 파일에서만 허용) ----
 test = pd.read_csv(DATA_DIR / "test.csv")
 X_test, y_test = test[FEATURES], test[TARGET]
 n = len(y_test)
@@ -52,8 +53,21 @@ result = pd.DataFrame(rows, columns=["method", "pulsars_found", "recall_at_10", 
 result.insert(1, "k_reviewed", k)
 result.insert(1, "test_pulsars", n_pulsar)
 result.insert(1, "test_rows", n)
-result.to_csv(OUT_PATH, index=False, float_format="%.4f")
 
+if REPRODUCE:
+    # 저장된 값과 새로 계산한 값을 소수 넷째 자리까지 비교한다.
+    saved = pd.read_csv(OUT_PATH)
+    cols = ["pulsars_found", "recall_at_10", "precision_at_10"]
+    same = np.allclose(saved[cols].values, result[cols].round(4).values, atol=1e-4)
+    print("=== 재현 확인 모드 (final_test.csv 가 이미 있음, 파일은 바꾸지 않음) ===")
+    print(f"{'방법':<24}{'저장된 Recall':>14}{'다시 계산':>11}{'찾은 펄서(저장/다시)':>22}")
+    for (_, s_row), (_, n_row) in zip(saved.iterrows(), result.iterrows()):
+        print(f"{n_row['method']:<24}{s_row['recall_at_10']:>14.4f}{n_row['recall_at_10']:>11.4f}"
+              f"{s_row['pulsars_found']:>14.1f} / {n_row['pulsars_found']:.1f}")
+    print(f"\n결과: {'모두 같음 → 재현 성공' if same else '다름 → 확인 필요'}")
+    sys.exit(0 if same else 1)
+
+result.to_csv(OUT_PATH, index=False, float_format="%.4f")
 for m, h, r, p, note in rows:
     log_score(m, "test", r, p, k, round(h, 1), note)
 

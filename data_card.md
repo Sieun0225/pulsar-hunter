@@ -35,7 +35,7 @@
 
 - 결측치: 모든 열 0개 (`src/01_check_data.py`). 그래도 Pipeline에 중앙값 채우기를 안전장치로 둠.
 - 중복 행: 0개 (`src/01_check_data.py`).
-- **이상치: 지우지 않는다.** IQR 기준 이상치 가운데 펄서 비율이 Profile_mean 92.3%, Profile_kurtosis 85.2%였다. 전체 펄서 비율은 9.2%이다 (`src/03_eda.py`). 이 데이터에서는 이상치가 곧 찾으려는 신호이다.
+- **이상치: 지우지 않는다.** IQR 기준 이상치 가운데 펄서 비율이 Profile_mean 92.3%, Profile_kurtosis 85.2%였다. 전체 펄서 비율은 9.16%이다 (`src/03_eda.py`). 이 데이터에서는 이상치가 곧 찾으려는 신호이다.
 
 ## 6. 전처리 (`src/common.py`의 `make_preprocess`)
 
